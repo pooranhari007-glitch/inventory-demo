@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StockScan — UPC barcode inventory management demo. Scan, track, and update stock levels.">
+  <title>StockScan — Inventory Management</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div class="demo-banner">DEMO · UPC Inventory Management · Scan barcodes to update stock instantly</div>
+
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">📦</div>
+        <div>
+          <h1>StockScan</h1>
+          <p>UPC Inventory Management</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="openAddModal()">+ Add Item</button>
+        <button class="btn btn-outline" onclick="resetDemo()">Reset Demo</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value" id="stat-items">0</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-label">Total Units in Stock</div>
+        <div class="stat-value" id="stat-units">0</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-value" id="stat-low">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Out of Stock</div>
+        <div class="stat-value" id="stat-out">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="scan-panel">📷 Scan UPC</button>
+      <button class="tab" data-tab="inventory-panel">📋 Inventory</button>
+    </div>
+
+    <!-- Scan Panel -->
+    <div id="scan-panel" class="tab-panel active">
+      <div class="scan-layout">
+        <div class="card">
+          <h2>📷 Barcode Scanner</h2>
+          <p id="scanner-status" style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Click Scan tab to activate camera</p>
+          <div id="reader"></div>
+          <div class="scan-manual">
+            <input type="text" id="manual-upc" placeholder="Or type / paste UPC manually..." maxlength="14">
+            <button class="btn btn-primary" id="manual-submit">Lookup</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-top:12px;">Try demo UPCs:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button class="btn btn-sm btn-outline" data-demo-upc="088888888888">088888888888</button>
+            <button class="btn btn-sm btn-outline" data-demo-upc="012345678905">012345678905</button>
+            <button class="btn btn-sm btn-outline" data-demo-upc="072140987654">072140987654</button>
+            <button class="btn btn-sm btn-outline" data-demo-upc="999999999999">Unknown UPC</button>
+          </div>
+        </div>
+
+        <div>
+          <div id="scan-result" class="scan-result">
+            <h3>Scan a UPC to begin</h3>
+            <p>Point your camera at a barcode or enter a UPC manually.</p>
+          </div>
+
+          <div class="card recent-scans">
+            <h2>📜 Recent Activity</h2>
+            <div id="recent-scans-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Panel -->
+    <div id="inventory-panel" class="tab-panel">
+      <div class="card">
+        <h2>📋 All Inventory</h2>
+        <div class="toolbar">
+          <input type="text" id="search-input" placeholder="Search by name, UPC, or category...">
+          <button class="btn btn-primary" onclick="openAddModal()">+ Add Item</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>UPC</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Min Level</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Item Modal -->
+  <div class="modal-overlay" id="modal-add">
+    <div class="modal">
+      <h2>Add New Item</h2>
+      <form id="add-form">
+        <div class="form-group">
+          <label>UPC Code *</label>
+          <input type="text" name="upc" id="add-upc" required placeholder="12-digit UPC" maxlength="14">
+        </div>
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Widget Pro">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" name="category" placeholder="e.g. Electronics">
+        </div>
+        <div class="form-group">
+          <label>Starting Quantity</label>
+          <input type="number" name="qty" value="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>Minimum Stock Alert Level</label>
+          <input type="number" name="minStock" value="10" min="0">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Inventory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Auto-init scanner on load since scan tab is active
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initScanner, 500));
+  </script>
+</body>
+</html>
